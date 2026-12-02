@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Driver Management</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 24px 16px;
+      color: #1f2933;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0 0 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #d5d9e0;
+      color: #1f2933;
+    }
+
+    h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 14px;
+      color: #1f2933;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #d5d9e0;
+      border-radius: 4px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    /* ---------- Form ---------- */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #3e4c59;
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      display: block;
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1f2933;
+      background: #fff;
+      border: 1px solid #b8c0cc;
+      border-radius: 3px;
+    }
+
+    input::placeholder { color: #8a94a3; }
+
+    input:hover, select:hover { border-color: #8a94a3; }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #1f5fbf;
+      box-shadow: 0 0 0 2px rgba(31, 95, 191, .18);
+    }
+
+    .btn {
+      height: 36px;
+      min-width: 120px;
+      padding: 0 20px;
+      margin-top: 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      background: #1f5fbf;
+      border: 1px solid #1a50a1;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #1a50a1; }
+    .btn:active { background: #164385; }
+    .btn:focus-visible { outline: 2px solid #1f5fbf; outline-offset: 2px; }
+    .btn:disabled {
+      background: #a9bde0;
+      border-color: #a9bde0;
+      cursor: not-allowed;
+    }
+
+    #msg {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 18px;
+    }
+    .ok  { color: #1e7a3c; }
+    .err { color: #b42318; }
+
+    /* ---------- Table ---------- */
+    .search {
+      max-width: 280px;
+      margin-bottom: 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid #d5d9e0;
+      border-radius: 3px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e4e7ec;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #eef0f4;
+      color: #3e4c59;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      border-bottom: 1px solid #cdd3dc;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f7f9fc; }
+
+    th:first-child, td:first-child { width: 70px; }
+
+    /* ---------- Status badges ---------- */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.5;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .Active   { background: #edf7f0; color: #1e7a3c; border-color: #cfe8d8; }
+    .Inactive { background: #fcefee; color: #b42318; border-color: #f2cfcc; }
+    .OnLeave  { background: #fdf5e3; color: #9a5b00; border-color: #f0dfb4; }
+
+    /* ---------- Update status ---------- */
+    .result {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #e4e7ec;
+      border-radius: 3px;
+      margin-top: 8px;
+    }
+    .result .info b { display: block; font-size: 14px; }
+    .result .info span { font-size: 13px; color: #52606d; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .sbtn {
+      height: 32px;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 3px;
+      border: 1px solid #b8c0cc;
+      background: #fff;
+      color: #3e4c59;
+      cursor: pointer;
+    }
+    .sbtn:hover { background: #f3f4f6; }
+    .sbtn.current { cursor: default; color: #fff; }
+    .sbtn.current[data-status="Active"]   { background: #1e7a3c; border-color: #1e7a3c; }
+    .sbtn.current[data-status="Inactive"] { background: #b42318; border-color: #b42318; }
+    .sbtn.current[data-status="On Leave"] { background: #9a5b00; border-color: #9a5b00; }
+    .sbtn:disabled { opacity: .6; cursor: not-allowed; }
+    .hint { color: #8a94a3; font-size: 13px; margin-top: 8px; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 768px) {
+      body { padding: 16px 12px; }
+      .card { padding: 16px; }
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 18px; }
+      .form-grid { grid-template-columns: 1fr; gap: 12px; }
+      input, select { font-size: 16px; }
+      .btn { width: 100%; }
+      .search { max-width: none; }
+      th, td { padding: 9px 10px; }
+      .actions { width: 100%; }
+      .sbtn { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Driver Management</h1>
+
+  <!-- Add Driver -->
+  <div class="card">
+    <h2>Add Driver</h2>
+    <div class="form-grid">
+      <div>
+        <label for="id">ID No.</label>
+        <input type="text" id="id" placeholder="e.g. D001">
+      </div>
+      <div>
+        <label for="name">Name</label>
+        <input type="text" id="name" placeholder="Driver name">
+      </div>
+      <div>
+        <label for="mobile">Mobile No.</label>
+        <input type="tel" id="mobile" maxlength="10" placeholder="10-digit number">
+      </div>
+      <div>
+        <label for="status">Status</label>
+        <select id="status">
+          <option>Active</option>
+          <option>Inactive</option>
+          <option>On Leave</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" id="addBtn" onclick="addDriver()">+ Add Driver</button>
+    <div id="msg"></div>
+  </div>
+
+  <!-- Update Status -->
+  <div class="card">
+    <h2>Update Status</h2>
+    <input type="text" class="search" id="statusSearch"
+           placeholder="Search by ID, name or mobile..."
+           oninput="renderStatusResults()"
+           style="max-width:none;margin-bottom:0">
+    <div id="statusResults">
+      <div class="hint">Type an ID, name or mobile number.</div>
+    </div>
+  </div>
+
+  <!-- Driver List -->
+  <div class="card">
+    <h2>Driver List</h2>
+    <input type="text" class="search" id="search" placeholder="Search drivers..." oninput="renderTable()">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Sr.No.</th>
+            <th>ID No.</th>
+            <th>Name</th>
+            <th>Mobile No.</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr><td colspan="5">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Google Apps Script web app link (saves to / reads from the Google Sheet)
+  const API_URL = 'https://script.google.com/macros/s/AKfycby8JhNak3GslMmDvbfSxeu8hRUaJC3Sq81WeC2eY83mQWqBPQWCJi8m2MxSgeLx2e5v/exec';
+
+  let drivers = [];
+
+  window.onload = loadDrivers;
+
+  function loadDrivers() {
+    fetch(API_URL + '?action=getDrivers')
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        drivers = data;
+        renderTable();
+        renderStatusResults();
+      })
+      .catch(function (e) {
+        showMsg('Failed to load: ' + e.message, false);
+      });
+  }
+
+  function renderTable() {
+    const q = document.getElementById('search').value.toLowerCase();
+    const tbody = document.getElementById('tbody');
+    const rows = drivers.filter(d =>
+      (d.id + d.name + d.mobile + d.status).toLowerCase().includes(q)
+    );
+
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="5">No drivers found.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map(d => `
+      <tr>
+        <td>${d.srNo}</td>
+        <td>${esc(d.id)}</td>
+        <td>${esc(d.name)}</td>
+        <td>${esc(d.mobile)}</td>
+        <td><span class="badge ${d.status.replace(' ', '')}">${esc(d.status)}</span></td>
+      </tr>`).join('');
+  }
+
+  function addDriver() {
+    const driver = {
+      id: document.getElementById('id').value.trim(),
+      name: document.getElementById('name').value.trim(),
+      mobile: document.getElementById('mobile').value.trim(),
+      status: document.getElementById('status').value
+    };
+
+    if (!driver.id || !driver.name || !driver.mobile) {
+      return showMsg('Please fill all fields.', false);
+    }
+    if (!/^[0-9]{10}$/.test(driver.mobile)) {
+      return showMsg('Mobile number must be exactly 10 digits.', false);
+    }
+
+    const btn = document.getElementById('addBtn');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'addDriver', driver: driver })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        btn.disabled = false;
+        btn.textContent = '+ Add Driver';
+        showMsg(res.message, res.success);
+        if (res.success) {
+          document.getElementById('id').value = '';
+          document.getElementById('name').value = '';
+          document.getElementById('mobile').value = '';
+          document.getElementById('status').value = 'Active';
+          loadDrivers();
+        }
+      })
+      .catch(function (e) {
+        btn.disabled = false;
+        btn.textContent = '+ Add Driver';
+        showMsg('Error: ' + e.message, false);
+      });
+  }
+
+  // ---------- Update status ----------
+  function renderStatusResults() {
+    const q = document.getElementById('statusSearch').value.trim().toLowerCase();
+    const box = document.getElementById('statusResults');
+
+    if (!q) {
+      box.innerHTML = '<div class="hint">Type an ID, name or mobile number.</div>';
+      return;
+    }
+
+    const rows = drivers
+      .filter(d => (d.id + ' ' + d.name + ' ' + d.mobile).toLowerCase().includes(q))
+      .slice(0, 8);
+
+    if (!rows.length) {
+      box.innerHTML = '<div class="hint">No matching driver.</div>';
+      return;
+    }
+
+    box.innerHTML = rows.map(d => `
+      <div class="result">
+        <div class="info">
+          <b>${esc(d.name)}</b>
+          <span>${esc(d.id)} &middot; ${esc(d.mobile)}</span>
+        </div>
+        <div class="actions">
+          ${['Active', 'Inactive', 'On Leave'].map(s => `
+            <button class="sbtn ${d.status === s ? 'current' : ''}"
+                    data-id="${esc(d.id)}" data-status="${s}"
+                    ${d.status === s ? 'disabled' : ''}>${s}</button>`).join('')}
+        </div>
+      </div>`).join('');
+  }
+
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest('.sbtn');
+    if (b && !b.disabled) setStatus(b.dataset.id, b.dataset.status);
+  });
+
+  function setStatus(id, status) {
+    document.querySelectorAll('.sbtn').forEach(b => b.disabled = true);
+
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'updateStatus', id: id, status: status })
+    })
+      .then(r => r.json())
+      .then(res => {
+        showMsg(res.message, res.success);
+        if (res.success) {
+          const d = drivers.find(x => String(x.id) === String(id));
+          if (d) d.status = status;
+          renderTable();
+        }
+        renderStatusResults();
+      })
+      .catch(e => {
+        showMsg('Error: ' + e.message, false);
+        renderStatusResults();
+      });
+  }
+
+  function showMsg(text, ok) {
+    const el = document.getElementById('msg');
+    el.textContent = text;
+    el.className = ok ? 'ok' : 'err';
+    setTimeout(() => { el.textContent = ''; }, 4000);
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+</script>
+</body>
+</html>
